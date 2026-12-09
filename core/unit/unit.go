@@ -1,7 +1,7 @@
 package unit
 
 import (
-	"errors"
+	// "errors"
 	"log/slog"
 	"reflect"
 	"strings"
@@ -31,7 +31,7 @@ const (
 func NewProcessor(c *config.PipeSettings, l *slog.Logger, p core.Processor, f []core.Filter, in <-chan *core.Event) (unit core.Runner, unitOut <-chan *core.Event, chansStats []metrics.ChanStatsFunc) {
 	switch c.Consistency {
 	case ConsistencyHard:
-		panic(errors.ErrUnsupported)
+		return newProcessorHardUnit(p, f, in, c.Buffer)
 	default:
 		return newProcessorSoftUnit(p, f, in, c.Buffer)
 	}
@@ -51,7 +51,7 @@ func NewProcessor(c *config.PipeSettings, l *slog.Logger, p core.Processor, f []
 func NewOutput(c *config.PipeSettings, l *slog.Logger, o core.Output, f []core.Filter, in <-chan *core.Event) (unit core.Runner, chansStats []metrics.ChanStatsFunc) {
 	switch c.Consistency {
 	case ConsistencyHard:
-		panic(errors.ErrUnsupported)
+		return newOutputSoftUnit(o, f, in, c.Buffer)
 	default:
 		return newOutputSoftUnit(o, f, in, c.Buffer)
 	}
@@ -72,7 +72,7 @@ func NewOutput(c *config.PipeSettings, l *slog.Logger, o core.Output, f []core.F
 func NewInput(c *config.PipeSettings, l *slog.Logger, i core.Input, f []core.Filter, stop <-chan struct{}) (unit core.Runner, unitOut <-chan *core.Event, chansStats []metrics.ChanStatsFunc) {
 	switch c.Consistency {
 	case ConsistencyHard:
-		panic(errors.ErrUnsupported)
+		return newInputSoftUnit(i, f, stop, c.Buffer)
 	default:
 		return newInputSoftUnit(i, f, stop, c.Buffer)
 	}
@@ -90,7 +90,7 @@ func NewInput(c *config.PipeSettings, l *slog.Logger, i core.Input, f []core.Fil
 func NewLookup(c *config.PipeSettings, l *slog.Logger, lu core.Lookup, stop <-chan struct{}) (unit core.Runner) {
 	switch c.Consistency {
 	case ConsistencyHard:
-		panic(errors.ErrUnsupported)
+		return newLookupSoftUnit(lu, stop)
 	default:
 		return newLookupSoftUnit(lu, stop)
 	}
@@ -108,7 +108,7 @@ func NewLookup(c *config.PipeSettings, l *slog.Logger, lu core.Lookup, stop <-ch
 func NewFanOut(c *config.PipeSettings, l *slog.Logger, b core.FanOut, in <-chan *core.Event, outsCount int) (unit core.Runner, unitOuts []<-chan *core.Event, chansStats []metrics.ChanStatsFunc) {
 	switch c.Consistency {
 	case ConsistencyHard:
-		panic(errors.ErrUnsupported)
+		return newFanOutSoftUnit(b, in, outsCount, c.Buffer)
 	default:
 		return newFanOutSoftUnit(b, in, outsCount, c.Buffer)
 	}
@@ -126,7 +126,7 @@ func NewFanOut(c *config.PipeSettings, l *slog.Logger, b core.FanOut, in <-chan 
 func NewFanIn(c *config.PipeSettings, l *slog.Logger, f core.FanIn, ins []<-chan *core.Event) (unit core.Runner, unitOut <-chan *core.Event, chansStats []metrics.ChanStatsFunc) {
 	switch c.Consistency {
 	case ConsistencyHard:
-		panic(errors.ErrUnsupported)
+		return newFanInSoftUnit(f, ins, c.Buffer)
 	default:
 		return newFanInSoftUnit(f, ins, c.Buffer)
 	}

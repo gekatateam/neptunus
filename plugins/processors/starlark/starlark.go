@@ -68,10 +68,10 @@ func (p *Starlark) Run() {
 			continue
 		}
 
-		p.markAsDone(e, events)
 		for _, event := range events {
 			p.Out <- event
 		}
+		p.markAsDone(e, events)
 		p.Observe(metrics.EventAccepted, time.Since(now))
 	}
 }
