@@ -68,6 +68,7 @@ func (p *Starlark) Run() {
 			continue
 		}
 
+		events = putOriginalLast(e, events)
 		for _, event := range events {
 			p.Out <- event
 		}
@@ -85,6 +86,19 @@ func (p *Starlark) markAsDone(e *core.Event, events []*core.Event) {
 		}
 	}
 	p.Drop <- e
+}
+
+// putOriginalLast moves the original event to the end of the result slice,
+// preserving the order of all other events.
+func putOriginalLast(e *core.Event, events []*core.Event) []*core.Event {
+	for i, event := range events {
+		if event.UUID == e.UUID && i != len(events)-1 {
+			copy(events[i:], events[i+1:])
+			events[len(events)-1] = event
+			break
+		}
+	}
+	return events
 }
 
 func unpack(starValue starlark.Value) ([]*core.Event, error) {
