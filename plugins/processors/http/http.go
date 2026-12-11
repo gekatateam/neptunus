@@ -165,8 +165,8 @@ func (p *Http) Run() {
 					elog.EventGroup(e),
 				)
 				e.StackError(err)
-				p.Out <- e
 				p.Drop <- event // drop cloned event, it's useless after serialization
+				p.Out <- e
 				p.Observe(metrics.EventFailed, time.Since(now))
 				continue
 			}

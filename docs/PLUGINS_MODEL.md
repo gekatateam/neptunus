@@ -65,7 +65,7 @@ Inside `Run()` loop:
  - if it is a `processor`, the plugin reads incoming events from `In`, performs any necessary work, and then writes the event to `Out` or to `Drop` if the event is no longer needed;
  - finally, if it is an `output`, you read events from `In`, write them to the target, and when you are done with each event, write it to the `Done` channel.
 
-So, the basic rule here is **any event MUST be sent to some channel in the end** because of [delivery control](DATA_MODEL.md#delivery-control).
+So, the basic rule here is **any event MUST be sent to some channel in the end** because of [delivery control](DATA_MODEL.md#delivery-control). Also, **origin event MUST be sent last to any channel**.
 
 It is also your responsibility to write plugin metrics. The base struct contains an `Observe()` function that accepts a status (Accepted, Failed, or Rejected - the last one should be used only in filters) and the time taken to process the event.
 

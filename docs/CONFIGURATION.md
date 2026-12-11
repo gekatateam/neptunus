@@ -101,7 +101,7 @@ A typical pipeline consists of at least one input, at least one output, and opti
 
 <table>
 <tr>
-<td> Common </td> <td> Input </td> <td> Processor </td> <td> Output </td>
+<td> Common </td> <td> Input unit </td> <td> Processor unit </td> <td> Output unit </td>
 </tr>
 <tr>
 <td>
@@ -175,11 +175,16 @@ Pipeline settings are not directly related to event processing. These parameters
  - **lines** - Number of parallel streams of pipeline processors. This can be useful in cases where events are consumed and produced faster than they are transformed in a single stream.
  - **run** - Whether the engine should start the pipeline at daemon startup.
  - **buffer** - The buffer size of plugin channels.
- - **consistency** - Pipeline consistency mode (you can ignore it); `soft` by default. Other modes will be added in future releases.
+ - **consistency** - Pipeline consistency mode; `soft` by default.
  - **log_level** - Pipeline log level. Overrides the application log level for the specified pipeline and its plugins.
 
 > [!IMPORTANT]  
 > Scaling processors can reduce performance if the lines collectively process events faster than the outputs can send them (due to channel buffer overflow). You should test this thoroughly before using it in production.
+
+A few words about consistency. If the events stream passes through a processor with filters, and only some of the events meet the conditions:
+ - **soft** - the processing order is not guaranteed; the order after such unit may be disrupted.
+ - **hard** - the processing order is guaranteed; the order after such unit strictly corresponds to the order before it. This creates additional overhead due to the wait time for each event to be processed.
+
 
 Settings example:
 ```toml
