@@ -16,7 +16,7 @@ import (
 	pgxstd "github.com/jackc/pgx/v5/stdlib"
 	mssql "github.com/microsoft/go-mssqldb"
 	"github.com/microsoft/go-mssqldb/msdsn"
-	ora "github.com/sijms/go-ora/v3"
+	ora "github.com/sijms/go-ora/v2"
 )
 
 func OpenDB(driverName, dsn, user, pass string, tlsConfig *tls.Config) (*sqlx.DB, error) {
